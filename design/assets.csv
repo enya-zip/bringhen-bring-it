@@ -1,0 +1,7 @@
+id,role,type,description,size/ratio,style line ref,source
+cover,splash and menu image,image,generated forklift with cargo tower and bathtub,9:16,style-1,generate
+launch,social cover,image,authored title composition with generated forklift art,1200x630,style-1,generate
+forklift,player visual,canvas,procedural top-down forklift with turning and stacked cargo,world units,style-1,generate
+warehouse,playfield,canvas,procedural shelves products trucks and moving pallet carts,360x550,style-1,generate
+music,background soundtrack,WebAudio,original 96-bar breakbeat funk arrangement with drums bass Rhodes clavinet and brass,118 BPM,audio-1,generate
+sfx,interaction feedback,WebAudio,layered loading clicks delivery chord and soft collision thump,event driven,audio-1,generate

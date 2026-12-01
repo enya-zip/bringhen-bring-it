@@ -1,0 +1,13 @@
+{
+  "name": "bringhen-bring-it",
+  "main": "dist/worker/index.js",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  }
+}

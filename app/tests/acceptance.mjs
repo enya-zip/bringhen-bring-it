@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {setup,validateAction,applyAction,isGameOver,viewFor} from '../src/logic.js';
+let s=setup(['p']);
+assert(!validateAction(s,'x',{type:'step',dx:0,dy:0}).ok);
+for(const a of [null,{}, {type:'step',dx:NaN,dy:0},{type:'step',dx:1.01,dy:0},{type:'score',value:9999}])assert(!validateAction(s,'p',a).ok);
+const before=JSON.stringify(s);applyAction(s,'p',{type:'step',dx:1,dy:0});assert.equal(JSON.stringify(s),before);
+const tick=()=>s=applyAction(s,'p',{type:'step',dx:0,dy:0});
+s={...s,x:82,y:194};tick();assert.deepEqual(s.cargo,[0]);assert(s.cooldowns[0]>6.9);
+s={...s,x:66,y:112,vx:0,vy:0};tick();assert.equal(s.delivered,1);assert.equal(s.score,100);assert.equal(s.cargo.length,0);assert(s.time>61);
+s={...s,x:180,y:112,cargo:[0,1,1],vx:0,vy:0};tick();assert.deepEqual(s.cargo,[0]);assert.equal(s.delivered,3);assert(s.score>300);
+s={...s,x:66,y:112,cargo:[2],vx:0,vy:0};tick();assert.deepEqual(s.cargo,[2]);
+s={...s,x:100,y:450,cargo:[0,1,2]};tick();assert.equal(s.cargo.length,3);
+s=setup(['p']);for(let i=0;i<3601;i++)tick();assert(isGameOver(s).over);assert.equal(viewFor(s,'x'),null);
+s=applyAction(setup(['p']),'p',{type:'practice'});for(let i=0;i<4800;i++)tick();assert(!isGameOver(s).over);assert.equal(s.time,60);
+s={...setup(['p']),elapsed:25,x:180+Math.sin(25*.72)*105,y:260,cargo:[0,1],vx:0,vy:0};tick();assert.equal(s.cargo.length,1);assert(s.time<58);assert(s.immune>1);const t=s.time;tick();assert(s.time>t-.1);
+console.log('PASS: input validation, state immutability, pickup, correct delivery, wrong dock, multi-item bonus, cargo cap, countdown, training, collision immunity.');

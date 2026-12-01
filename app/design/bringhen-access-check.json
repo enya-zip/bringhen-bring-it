@@ -1,0 +1,6 @@
+{
+  "checkedAt": "2026-11-13T14:26:42.394Z",
+  "url": "https://higgsfield.ai/auth/sign-in?redirect_url=https%3A%2F%2Fhiggsfield.ai%2F_clerk%2Foauth%2Fauthorize%2Fcontinue%3Fclient_id%3D6H1cq2aYkFb8YxiD%26code_challenge%3Dh7upx-jv3iFhrJwAsr31DavghCpShYbArp1c2y4oXtI%26code_challenge_method%3DS256%26redirect_uri%3Dhttps%253A%252F%252Fauth.higgsfield.app%252Fcallback%26response_type%3Dcode%26scope%3Dopenid%2Bprofile%26state%3DeyJhcHAiOiJicmluZ2hlbi1icmluZy1pdCIsImFwcF9ob3N0IjoiYnJpbmdoZW4tYnJpbmctaXQuaGlnZ3NmaWVsZC5hcHAiLCJyZXQiOiIvIiwiY3NyZiI6IndPNnFpWTJFTG1hWTJjcEhvbnBlLVd5QWFrVldJeGJodlFyeTBYaldwTDQiLCJocyI6IkQ1dXZGX3kxR3RNWGIxX29aSVZ3R3Azejd2Y0FWMTBjTGZDd0RRcWdfRXMifQ",
+  "title": "Higgsfield",
+  "public": false
+}

@@ -1,0 +1,15 @@
+{
+  "training": {
+    "delivered": 1,
+    "seconds": 1.1500000000000008
+  },
+  "round": {
+    "score": 220,
+    "delivered": 2,
+    "elapsed": 94.01666666666262,
+    "remaining": 0
+  },
+  "replay": true,
+  "ownership": true,
+  "finiteInput": true
+}

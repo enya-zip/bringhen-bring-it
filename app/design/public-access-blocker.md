@@ -1,0 +1,1 @@
+Anonymous customer link redirects to Higgsfield sign-in after successful deployment. Public play and shared production score verification remain blocked. Local browser tests are explicitly local. Community feed publication was not requested or used as a workaround.
