@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head><script src="hf-runtime.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Plattenwerk · Bringhen</title>
+<link rel="icon" type="image/png" href="./assets/icon.png">
+<style>
+  :root{
+    --indigo:#1c1838; --indigo2:#2a2456; --panel:rgba(20,17,42,.82);
+    --panelb:#4a3f8c; --ink:#15122b; --cream:#fff6dd; --accent:#ffd23f;
+    --green:#9bd64a; --pink:#ef5fa0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--indigo);
+    font-family:"Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cream);
+    user-select:none;-webkit-user-select:none;touch-action:none}
+  #stage{position:fixed;inset:0;background:#0a0818 center/cover no-repeat}
+  canvas{display:block;position:absolute;inset:0;margin:auto}
+  #dev{position:fixed;top:4px;left:4px;color:#0f0;font:12px monospace;display:none;z-index:99}
+
+  /* ---------- overlay screens ---------- */
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;z-index:20;padding:24px;text-align:center;
+    background:radial-gradient(120% 120% at 50% 30%, rgba(42,36,86,.5), rgba(10,8,24,.86))}
+  .screen.hidden{display:none}
+  .hidden{display:none !important}
+  .title-img{width:min(86vw,520px);max-height:42vh;object-fit:contain;
+    filter:drop-shadow(0 8px 0 rgba(0,0,0,.35));margin-bottom:6px}
+  .tagline{font-size:clamp(14px,3.6vw,20px);opacity:.92;margin:0 0 26px;font-weight:600;
+    text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .btn{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:800;
+    color:var(--ink);background:var(--accent);border-radius:18px;
+    padding:16px 30px;font-size:clamp(17px,4.4vw,22px);margin:8px;min-width:210px;
+    box-shadow:0 6px 0 #b8902a, 0 10px 18px rgba(0,0,0,.35);transition:transform .06s, box-shadow .06s;
+    border:3px solid var(--ink)}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b8902a,0 6px 12px rgba(0,0,0,.35)}
+  .btn.green{background:var(--green);box-shadow:0 6px 0 #6fa033,0 10px 18px rgba(0,0,0,.35)}
+  .btn.green:active{box-shadow:0 2px 0 #6fa033,0 6px 12px rgba(0,0,0,.35)}
+  .btn.pink{background:var(--pink);color:#fff;box-shadow:0 6px 0 #b03a72,0 10px 18px rgba(0,0,0,.35)}
+  .btn.pink:active{box-shadow:0 2px 0 #b03a72,0 6px 12px rgba(0,0,0,.35)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:var(--cream);box-shadow:0 6px 0 rgba(0,0,0,.3);
+    border-color:rgba(255,255,255,.35)}
+  .btn.ghost:active{box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .btn.small{min-width:0;padding:12px 20px;font-size:16px}
+  .card{background:var(--panel);border:3px solid var(--panelb);border-radius:24px;
+    padding:26px 24px;max-width:440px;width:100%;backdrop-filter:blur(4px);
+    box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .card h2{margin:0 0 16px;font-size:clamp(24px,6vw,32px);color:var(--accent);
+    text-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 4px;font-size:17px;font-weight:600;border-bottom:1px dashed rgba(255,255,255,.15)}
+  .row:last-child{border-bottom:none}
+  .ctrl-list{text-align:left;font-size:clamp(14px,3.8vw,17px);line-height:2;font-weight:600}
+  .ctrl-list div{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+  .toggle{display:inline-flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden}
+  .toggle button{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:800;
+    padding:8px 16px;font-size:15px;background:rgba(255,255,255,.1);color:var(--cream)}
+  .toggle button.on{background:var(--green);color:var(--ink)}
+  input[type=range]{width:150px;accent-color:var(--accent)}
+
+  /* ---------- in-game HUD buttons ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:22}
+  .hud-btn{position:absolute;pointer-events:auto;appearance:none;border:3px solid var(--ink);
+    cursor:pointer;font-family:inherit;font-weight:800;color:var(--ink);background:var(--accent);
+    border-radius:14px;padding:10px 16px;font-size:15px;box-shadow:0 4px 0 #b8902a;display:flex;
+    align-items:center;gap:6px}
+  .hud-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b8902a}
+  #btnMenu{top:calc(env(safe-area-inset-top,0) + 10px);right:10px}
+  #btnBack{top:calc(env(safe-area-inset-top,0) + 10px);left:10px;background:var(--pink);color:#fff;
+    box-shadow:0 4px 0 #b03a72}
+  #btnBack:active{box-shadow:0 2px 0 #b03a72}
+
+  /* ---------- touch controls ---------- */
+  #touch{position:fixed;left:0;right:0;bottom:0;z-index:16;display:none;
+    padding:10px 10px calc(env(safe-area-inset-bottom,0) + 10px);pointer-events:none}
+  #touch.show{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .trow{display:flex;gap:8px;justify-content:center;width:100%;max-width:520px;pointer-events:none}
+  .tbtn{pointer-events:auto;flex:1;appearance:none;border:3px solid var(--ink);cursor:pointer;
+    font-family:inherit;font-weight:800;color:var(--ink);background:rgba(255,210,63,.95);
+    border-radius:16px;padding:16px 0;font-size:22px;box-shadow:0 5px 0 #b8902a;
+    display:flex;align-items:center;justify-content:center;min-height:58px}
+  .tbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8902a}
+  .tbtn.wide{flex:2}
+  .tbtn.rot{background:rgba(155,214,74,.95);box-shadow:0 5px 0 #6fa033}
+  .tbtn.rot:active{box-shadow:0 2px 0 #6fa033}
+  .tbtn.hold{background:rgba(176,111,214,.95);box-shadow:0 5px 0 #7a4d96}
+  .tbtn.drop{background:rgba(239,95,160,.95);color:#fff;box-shadow:0 5px 0 #b03a72}
+  .tbtn.drop:active{box-shadow:0 2px 0 #b03a72}
+  .badge{position:absolute;top:-9px;right:-9px;background:var(--pink);color:#fff;font-size:11px;
+    padding:2px 7px;border-radius:10px;border:2px solid var(--ink);font-weight:800}
+  @media (hover:hover) and (pointer:fine){ #touch.show{opacity:.0;transition:opacity .2s} #touch.show:hover{opacity:1} }
+</style>
+<style>:root{--ink:#17333b;--accent:#dca666;--green:#dca666;--pink:#bd7760}body{background:#142f39;color:#fff;font-family:system-ui,sans-serif}.screen{background:#142f39eb}.screen h1{font-size:clamp(40px,10vw,66px);line-height:.9;letter-spacing:-.05em;margin:14px 0;color:#f6e7d1}.brand{letter-spacing:.12em;font-size:12px;font-weight:800}#localBest{font-size:13px;color:#cbd3d3}.btn,.tbtn{border-radius:6px;box-shadow:none!important;border:1px solid #b8c1bd;min-height:44px;font-family:inherit}.btn.green{background:#dca666;color:#102a34}.btn.pink{background:#284651;color:white}.tbtn{background:#f1e4ce;color:#102a34}.tbtn.rot,.tbtn.hold{background:#b1c6c5}.tbtn.drop{background:#dca666;color:#102a34}.card{background:#1b3b47;color:white;max-height:86dvh;overflow:auto;border:1px solid #77999a;box-shadow:none}.tagline{color:#d7e5e2}.ctrl-list{font-size:13px}#brandCover{position:fixed;inset:0;z-index:50;background:linear-gradient(#102d3a55,#102d3a00 60%,#102d3acc),url('./assets/cover.webp') center/cover;display:flex;align-items:center;flex-direction:column;padding:24px 20px;box-sizing:border-box;color:white}#brandCover h1{font-size:clamp(48px,14vw,76px);line-height:.85;letter-spacing:-.05em;text-shadow:0 2px 4px #102a34;margin:8px 0}#brandCover button{margin-top:auto;background:#dca666;color:#142f39;border:1px solid #f3d9b7;border-radius:6px;min-height:52px;width:min(320px,90vw);font-weight:800;font-size:17px}#brandCover[hidden]{display:none}@media(max-height:620px){.screen{gap:4px}.screen h1{font-size:38px}.btn{margin:4px;padding:8px 20px}.title-img{max-height:22vh}.tagline{margin:5px}.tbtn{height:42px;min-height:42px}.trow{gap:6px}#touch{gap:5px}.tbtn.wide{height:42px}}</style><style>.hud-btn{box-shadow:none!important;border-radius:6px!important;background:#31515b!important;color:white!important}</style><style>#touch{gap:6px!important;padding:8px 10px calc(env(safe-area-inset-bottom,0) + 8px)}.tbtn{min-height:44px!important;height:44px!important;padding:0!important;font-size:20px}.tbtn.drop{font-size:13px;font-weight:900}.trow{gap:6px}@media(max-width:380px){#screenAudio .row{flex-direction:column;align-items:flex-start;font-size:15px}#screenAudio input{width:100px}}</style></head>
+<body><section id="brandCover"><p>BRINGHEN GROUP</p><h1>PLATTEN<br>WERK</h1><button id="coverStart">Tippen zum Start</button></section>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="dev"></div>
+
+<!-- in-game HUD -->
+<div id="hud" class="hidden">
+  <button id="btnBack" class="hud-btn">‹ <span data-str="back">Back</span></button>
+  <button id="btnMenu" class="hud-btn">☰ <span data-str="menu">Menu</span></button>
+</div>
+
+<!-- touch controls -->
+<div id="touch">
+ <div class="trow">
+  <button class="tbtn" data-cmd="left" aria-label="Links">◀</button>
+  <button class="tbtn rot" data-cmd="rotate" aria-label="Drehen">↻</button>
+  <button class="tbtn" data-cmd="right" aria-label="Rechts">▶</button>
+ </div>
+ <div class="trow">
+  <button class="tbtn hold" data-cmd="hold" aria-label="Reserve">⇄</button>
+  <button class="tbtn" data-cmd="softDrop" aria-label="Langsam ablegen">▼</button>
+  <button class="tbtn drop" data-cmd="hardDrop" aria-label="Ablegen">ABLEGEN</button>
+ </div>
+</div>
+
+<!-- TITLE screen -->
+<div id="screenTitle" class="screen">
+  <p class="brand">BRINGHEN GROUP</p><h1>PLATTEN<br>WERK</h1><p id="localBest"></p>
+  <p class="tagline" data-str="tagline"></p>
+  <button class="btn green" id="btnStart" data-str="start"></button><button class="btn small" id="trainingBtn">Training</button>
+  <div>
+    <button class="btn ghost small" id="btnHow" data-str="howTo"></button>
+    <button class="btn ghost small" id="btnAudio1" data-str="audio"></button>
+  </div>
+</div>
+
+<!-- HOW TO screen -->
+<div id="screenHow" class="screen hidden">
+  <div class="card">
+    <h2 data-str="howTo"></h2>
+    <div class="ctrl-list" id="howList"></div>
+    <button class="btn" id="btnHowBack" data-str="back" style="margin-top:18px"></button>
+  </div>
+</div>
+
+<!-- AUDIO / settings menu -->
+<div id="screenAudio" class="screen hidden">
+  <div class="card">
+    <h2 data-str="audio"></h2>
+    <div class="row">
+      <span data-str="music"></span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <input type="range" id="musicVol" min="0" max="100" value="50">
+        <span class="toggle"><button id="musicOn" class="on">An</button><button id="musicOff">Aus</button></span>
+      </span>
+    </div>
+    <div class="row">
+      <span data-str="sfx"></span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <input type="range" id="sfxVol" min="0" max="100" value="70">
+        <span class="toggle"><button id="sfxOn" class="on">An</button><button id="sfxOff">Aus</button></span>
+      </span>
+    </div>
+    <button class="btn" id="btnAudioBack" data-str="close" style="margin-top:18px"></button>
+  </div>
+</div>
+
+<!-- PAUSE menu (in-game) -->
+<div id="screenPause" class="screen hidden">
+  <div class="card">
+    <h2 data-str="paused"></h2>
+    <button class="btn green" id="btnResume" data-str="resume"></button><br>
+    <button class="btn ghost small" id="btnPauseAudio" data-str="audio"></button>
+    <button class="btn ghost small" id="btnPauseHow" data-str="howTo"></button><br>
+    <button class="btn pink" id="btnQuit" data-str="back" style="margin-top:8px"></button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="screenOver" class="screen hidden">
+  <div class="card">
+    <h2 data-str="gameOver"></h2>
+    <div class="row"><span data-str="score"></span><b id="ovScore">0</b></div>
+    <div class="row"><span data-str="lines"></span><b id="ovLines">0</b></div>
+    <div class="row"><span data-str="best"></span><b id="ovBest">0</b></div>
+    <div id="ovNew" style="color:var(--green);font-weight:800;margin:10px 0;display:none" data-str="newBest"></div>
+    <button class="btn green" id="btnAgain" data-str="restart" style="margin-top:12px"></button><br>
+    <button class="btn pink" id="btnOverBack" data-str="back"></button>
+  </div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
